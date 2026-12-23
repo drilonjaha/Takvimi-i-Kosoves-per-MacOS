@@ -1,12 +1,12 @@
 import Foundation
 
 struct RamadanService {
-    // Ramadan 2026 dates — update these constants each year
+    // Ramadan 2027 dates (Diyanet calendar; BIK had not published its own yet) — update these constants each year
     static let ramadanStartMonth = 2
-    static let ramadanStartDay = 19
+    static let ramadanStartDay = 8
     static let ramadanEndMonth = 3
-    static let ramadanEndDay = 19
-    static let ramadanYear = 2026
+    static let ramadanEndDay = 8
+    static let ramadanYear = 2027
     static let totalDays = 29
 
     static func isRamadan(date: Date = Date()) -> Bool {

@@ -31,7 +31,7 @@ https://github.com/user-attachments/assets/4c6db5c0-496a-49fc-83bb-4a6774d70348
 
 ## Shkarko
 
-**[Shkarko KosovoTakvim_v1.3.0.dmg](https://github.com/drilonjaha/Takvimi-i-Kosoves-per-MacOS/releases/download/v1.3.0/KosovoTakvim_v1.3.0.dmg)**
+**[Shkarko KosovoTakvim_v1.3.1.dmg](https://github.com/drilonjaha/Takvimi-i-Kosoves-per-MacOS/releases/download/v1.3.1/KosovoTakvim_v1.3.1.dmg)**
 
 Ose shko te faqja [Releases](https://github.com/drilonjaha/Takvimi-i-Kosoves-per-MacOS/releases).
 
@@ -79,7 +79,7 @@ Pasi ta besh kete nje here, aplikacioni do te hapet normalisht pergjithmone!
 - **Numerim mbrapsht live** deri te namazi i ardhshem ne menu bar
 - **Njoftime** 15 minuta para kohes se namazit
 - **Perkujtues me ze** - regjistro mesazhin tend per secilin namaz
-- **Te dhenat zyrtare te BIK** per qytetet e Kosoves (2026)
+- **Te dhenat zyrtare te BIK** per qytetet e Kosoves (per cdo vit)
 - **Aladhan API** per qytetet e tjera Evropiane
 - **Hap me ndezjen e kompjuterit**
 - **Mbyllet automatikisht** kur klikoni jashte panelit

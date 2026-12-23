@@ -27,34 +27,27 @@ actor PrayerTimeService {
     static let shared = PrayerTimeService()
 
     private var cache: [String: DailyPrayerTimes] = [:]
-    private let cacheKey = "cachedPrayerTimes"
+    // v2: the first cache held Kosovo times for cities outside Kosovo
+    private let cacheKey = "cachedPrayerTimes_v2"
 
     init() {
         loadCacheFromDisk()
     }
 
     func fetchPrayerTimes(for city: City, date: Date = Date()) async throws -> DailyPrayerTimes {
-        let calendar = Calendar.current
-        let year = calendar.component(.year, from: date)
-
-        // Use official BIM Kosovo data for 2026 (always prioritize over cache)
-        if year == 2026 {
-            if let times = PrayerTimesData2026.getPrayerTimes(for: date, city: city) {
-                let cacheId = cacheKey(for: city, date: date)
-                cache[cacheId] = times
-                saveCacheToDisk()
-                return times
-            }
+        // Kosovo cities use the official BIM data, which is bundled with the app
+        if let times = PrayerTimesData2026.getPrayerTimes(for: date, city: city) {
+            return times
         }
 
         let cacheId = cacheKey(for: city, date: date)
 
-        // Check memory cache for non-2026 dates
+        // Check memory cache
         if let cached = cache[cacheId] {
             return cached
         }
 
-        // Fallback to API for other years
+        // Cities outside Kosovo use the API
         do {
             let times = try await fetchFromAPI(city: city, date: date)
             cache[cacheId] = times
