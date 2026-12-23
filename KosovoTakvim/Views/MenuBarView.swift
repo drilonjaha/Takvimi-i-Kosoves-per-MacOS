@@ -143,12 +143,11 @@ class MenuBarViewModel: ObservableObject {
 
     var onPrayerDataChanged: (() -> Void)?
 
-    private var midnightTimer: Timer?
+    private var lastLoadAttempt = Date.distantPast
     private var popoverTimer: Timer?
 
     init() {
         self.selectedCity = City.find(by: UserDefaults.standard.string(forKey: "selectedCityId") ?? City.default.id) ?? City.default
-        scheduleMidnightRefresh()
         Task {
             await loadPrayerTimes()
         }
@@ -157,25 +156,23 @@ class MenuBarViewModel: ObservableObject {
         }
     }
 
-    private func scheduleMidnightRefresh() {
-        let calendar = Calendar.current
-        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: Date()),
-              let midnight = calendar.date(bySettingHour: 0, minute: 1, second: 0, of: tomorrow) else {
-            return
-        }
-
-        let interval = midnight.timeIntervalSince(Date())
-        midnightTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { [weak self] _ in
-            Task { @MainActor in
-                await self?.loadPrayerTimes()
-                self?.scheduleMidnightRefresh()
-            }
-        }
-    }
-
     func updateCurrentTime() {
         currentDate = Date()
         updateNextPrayer()
+        reloadIfDayChanged()
+    }
+
+    /// Checked on every clock tick rather than with a timer set for midnight,
+    /// because timers pause while the Mac sleeps and would fire hours late.
+    private func reloadIfDayChanged() {
+        guard let loaded = prayerTimes,
+              !Calendar.current.isDate(loaded.date, inSameDayAs: currentDate),
+              !isLoading,
+              // If loading fails (e.g. offline), retry once a minute, not every tick
+              abs(currentDate.timeIntervalSince(lastLoadAttempt)) >= 60 else { return }
+
+        lastLoadAttempt = currentDate
+        refreshPrayerTimes()
     }
 
     func startPopoverUpdates() {
@@ -297,7 +294,6 @@ class MenuBarViewModel: ObservableObject {
     }
 
     deinit {
-        midnightTimer?.invalidate()
         popoverTimer?.invalidate()
     }
 }
