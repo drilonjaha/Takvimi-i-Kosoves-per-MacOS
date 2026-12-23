@@ -1,6 +1,8 @@
 import Foundation
 
-// Official BIM Kosovo Prayer Times for 2026
+// Official BIM Kosovo Prayer Times
+// Taken from the 2026 Takvim. BIK prints the same times every year (2025 and 2026
+// match on all 365 days); only the daylight saving dates move, see clockChangeShift.
 // Source: Kryesia e Bashkësisë Islame e Republikës së Kosovës
 // Base location: Western Kosovo (Deçan area)
 
@@ -442,17 +444,35 @@ struct PrayerTimesData2026 {
         }
     }
 
+    /// The table has the 2026 clock changes (29 March, 25 October) baked in. In other years
+    /// the days between the two changeover dates need moving by an hour.
+    private static func clockChangeShift(year: Int, month: Int, day: Int) -> Int {
+        var kosovoCalendar = Calendar(identifier: .gregorian)
+        kosovoCalendar.timeZone = TimeZone(identifier: "Europe/Belgrade")!
+
+        func offsetMinutes(_ year: Int) -> Int {
+            let noon = kosovoCalendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12))!
+            return kosovoCalendar.timeZone.secondsFromGMT(for: noon) / 60
+        }
+        return offsetMinutes(year) - offsetMinutes(2026)
+    }
+
+    /// Returns nil for cities outside Kosovo, which this table does not cover.
     static func getPrayerTimes(for date: Date, city: City) -> DailyPrayerTimes? {
+        guard city.country == .kosovo else { return nil }
+
         let calendar = Calendar.current
+        let year = calendar.component(.year, from: date)
         let month = calendar.component(.month, from: date)
-        let day = calendar.component(.day, from: date)
+        var day = calendar.component(.day, from: date)
+        if month == 2 && day == 29 { day = 28 } // 2026 has no 29 February
 
         guard let monthData = getMonthData(for: month),
               let times = monthData[day] else {
             return nil
         }
 
-        let offset = cityOffsets[city.id] ?? 0
+        let offset = (cityOffsets[city.id] ?? 0) + clockChangeShift(year: year, month: month, day: day)
 
         func parseTime(_ timeStr: String, offset: Int) -> Date? {
             let parts = timeStr.split(separator: ":")

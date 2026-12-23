@@ -109,7 +109,7 @@ struct SettingsView: View {
                                     .foregroundColor(.orange)
                             }
                         } else {
-                            Text("Ramazani fillon me 19 Shkurt 2026")
+                            Text("Ramazani pritet me 8 Shkurt 2027")
                                 .font(.system(size: 11))
                                 .foregroundColor(.secondary)
                         }
